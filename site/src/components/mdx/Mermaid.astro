@@ -1,0 +1,37 @@
+---
+// <Mermaid chart={`flowchart TD ...`} /> — rendered client-side; mermaid is only loaded on pages that use it.
+interface Props {
+  chart: string;
+}
+const { chart } = Astro.props;
+---
+
+<div class="mermaid-wrap not-prose my-8 overflow-x-auto rounded-2xl border border-[#ffffff10] bg-[var(--surface)] p-5">
+  <pre class="mermaid m-0 bg-transparent text-center text-transparent">{chart.trim()}</pre>
+</div>
+
+<script>
+  const nodes = document.querySelectorAll<HTMLElement>("pre.mermaid");
+  if (nodes.length) {
+    const { default: mermaid } = await import("mermaid");
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: "base",
+      themeVariables: {
+        darkMode: true,
+        background: "#141414",
+        primaryColor: "#1b1626",
+        primaryBorderColor: "#a476ff",
+        primaryTextColor: "#dfdfdf",
+        secondaryColor: "#141414",
+        tertiaryColor: "#141414",
+        lineColor: "#6f5a9e",
+        textColor: "#dfdfdf",
+        edgeLabelBackground: "#141414",
+        fontFamily: "Montserrat Variable, system-ui, sans-serif",
+      },
+    });
+    await mermaid.run({ nodes: [...nodes] });
+    nodes.forEach((n) => n.classList.remove("text-transparent"));
+  }
+</script>

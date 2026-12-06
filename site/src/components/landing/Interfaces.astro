@@ -1,0 +1,47 @@
+---
+import { withBase } from "@/url";
+import { icon } from "../icons";
+import { docHref } from "@/nav";
+
+// From the "Pick Your Interface" table in welcome.mdx.
+const interfaces = [
+  { name: "CLI", icon: "terminal", cmd: "summarizer --source <source>", href: docHref("usage/cli-reference") },
+  { name: "Web interface", icon: "window-maximize", cmd: "summarizer serve → :8000", href: docHref("welcome") },
+  { name: "HTTP API", icon: "server", cmd: "summarizer serve → :8000/docs", href: docHref("api-reference/http-api") },
+  { name: "Docker", icon: "docker", cmd: "ghcr.io/kiyomasanaki/ai-video-summarizer", href: docHref("getting-started/installation") },
+  { name: "Raycast", icon: "command", cmd: "extensions/raycast-summarize", href: docHref("integrations/raycast") },
+  { name: "Agent skill", icon: "bot", cmd: ".agents/skills/video-summarizer", href: "https://github.com/kiyomasanaki/ai-video-summarizer/tree/main/.agents/skills/video-summarizer" },
+];
+---
+
+<section id="interfaces" class="border-t border-[#ffffff10] py-24">
+  <div class="mx-auto max-w-6xl">
+    <h2 class="mb-2 text-lg text-[var(--sec)] shiny-sec">Pick your interface</h2>
+    <h3 class="mb-12 text-4xl font-medium tracking-tight md:text-5xl">Six ways in, one config</h3>
+    <div class="grid grid-cols-1 gap-px overflow-hidden rounded-3xl border border-[#ffffff10] bg-[#ffffff10] sm:grid-cols-2 lg:grid-cols-3">
+      {
+        interfaces.map((i) => (
+          <a href={i.href} class="group flex flex-col gap-3 bg-[var(--background)] p-6 transition hover:bg-[#141414]">
+            <div class="flex items-center gap-3">
+              <span class="text-[var(--sec)]" set:html={icon(i.icon, "size-5")} />
+              <span class="font-semibold">{i.name}</span>
+              <span class="ml-auto text-[var(--white-icon)] opacity-0 transition group-hover:translate-x-0.5 group-hover:opacity-100" set:html={icon("arrow", "size-4")} />
+            </div>
+            <code class="truncate text-[0.8rem] text-[var(--white-icon)]">{i.cmd}</code>
+          </a>
+        ))
+      }
+    </div>
+
+    <div class="mt-20 flex flex-col items-center gap-6 rounded-3xl border border-[#a476ff33] bg-[radial-gradient(ellipse_at_top,_#a476ff22,_transparent_70%)] px-6 py-14 text-center">
+      <h3 class="text-3xl font-medium tracking-tight md:text-4xl text-balance">Your videos, your keys, your markdown.</h3>
+      <p class="max-w-lg text-[var(--white-icon)]">Everything runs on your machine. Configuration lives in <code>summarizer.yaml</code> and <code>.env</code>.</p>
+      <a
+        href={withBase("/docs/welcome/")}
+        class="inline-flex items-center gap-2 rounded-xl bg-[var(--sec)] px-5 py-3 font-semibold text-[var(--background)] shadow-[0_10px_40px_-10px_#a476ffaa] transition hover:brightness-110"
+      >
+        Read the docs <Fragment set:html={icon("arrow", "size-4")} />
+      </a>
+    </div>
+  </div>
+</section>

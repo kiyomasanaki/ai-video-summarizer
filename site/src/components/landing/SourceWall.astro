@@ -1,0 +1,42 @@
+---
+// Darkminimal's logo wall, reused as a marquee of supported sources.
+const rows = [
+  ["YouTube", "Instagram", "TikTok", "Twitter / X", "Reddit", "Facebook", "Google Drive", "Dropbox", "Local files"],
+];
+---
+
+<div class="mx-auto max-w-6xl pt-20 pb-6">
+  <p class="mb-6 text-center text-sm text-[var(--white-icon)]">Works with the sources you already watch</p>
+  {
+    rows.map((items, r) => (
+      <div class="relative overflow-hidden py-2">
+        <div class="pointer-events-none absolute inset-y-0 left-0 z-20 w-24 bg-gradient-to-r from-[var(--background)] to-transparent md:w-40" />
+        <div class="pointer-events-none absolute inset-y-0 right-0 z-20 w-24 bg-gradient-to-l from-[var(--background)] to-transparent md:w-40" />
+        <div class:list={["flex w-max will-change-transform", r % 2 ? "animate-scroll-reverse" : "animate-scroll"]}>
+          {[...items, ...items].map((name, i) => (
+            <span
+              aria-hidden={i >= items.length ? "true" : undefined}
+              class="mr-3 whitespace-nowrap rounded-full border border-[#ffffff10] bg-[var(--surface)] px-4 py-2 text-sm text-[var(--white-icon)]"
+            >
+              {name}
+            </span>
+          ))}
+        </div>
+      </div>
+    ))
+  }
+</div>
+
+<style is:global>
+  @keyframes scroll {
+    to {
+      transform: translate3d(-50%, 0, 0);
+    }
+  }
+  .animate-scroll {
+    animation: scroll 50s linear infinite;
+  }
+  .animate-scroll-reverse {
+    animation: scroll 55s linear infinite reverse;
+  }
+</style>

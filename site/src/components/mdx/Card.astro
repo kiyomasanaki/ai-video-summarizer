@@ -1,0 +1,30 @@
+---
+// Fern-compatible <Card title icon href?>
+import { icon as svg } from "../icons";
+
+interface Props {
+  title: string;
+  icon?: string;
+  href?: string;
+}
+const { title, icon, href } = Astro.props;
+const Tag = href ? "a" : "div";
+---
+
+<Tag
+  href={href}
+  class="not-prose group relative flex flex-col gap-3 overflow-hidden rounded-2xl border border-[#ffffff10] bg-[var(--surface)] p-5 transition duration-300 hover:-translate-y-0.5 hover:border-[#a476ff55] hover:shadow-[0_18px_40px_-24px_#a476ff80]"
+>
+  <span
+    class="pointer-events-none absolute -right-16 -top-16 size-40 rounded-full bg-[#a476ff] opacity-0 blur-3xl transition-opacity duration-500 group-hover:opacity-[0.12]"
+  ></span>
+  {
+    icon && (
+      <span class="grid size-10 place-items-center rounded-xl border border-[#a476ff33] bg-[#a476ff12] text-[var(--sec)]" set:html={svg(icon, "size-5")} />
+    )
+  }
+  <h3 class="text-base font-semibold text-[var(--white)]">{title}</h3>
+  <div class="text-sm leading-relaxed text-[var(--white-icon)] [&_code]:text-[0.8rem] [&_code]:px-1 [&_code]:rounded [&_code]:bg-[#ffffff0d] [&_code]:text-[#e6dcff] [&_a]:text-[var(--sec)]">
+    <slot />
+  </div>
+</Tag>

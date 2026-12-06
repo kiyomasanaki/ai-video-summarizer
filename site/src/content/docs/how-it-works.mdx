@@ -1,0 +1,61 @@
+---
+title: "How It Works"
+---
+
+<Mermaid chart={`
+flowchart TD
+  A([Video URL / path]) --> B{Source type?}
+  B -- "--visual" --> V[Visual mode<br/>base64 / url]
+  B --> C{Transcript cache}
+  C -- HIT --> J
+  C -- MISS --> D1[YouTube] & D2[yt-dlp<br/>X.com, TikTok, …] & D3[Local file] & D4[Dropbox / G.Drive]
+  D1 --> E{Captions exist?}
+  E -- Yes --> S[Store in cache]
+  E -- No --> W
+  D2 -. fallback .-> CB[Cobalt]
+  D2 & CB & D3 & D4 --> W{Whisper endpoint?}
+  W --> WC[Cloud Whisper] & WL[Local Whisper]
+  WC & WL --> S
+  S --> J[Optional JEV prefilter]
+  J -- transcript --> P[Prompt + LLM merge]
+  Y[/summarizer.yaml/] -.-> P
+  PJ[/prompts.json/] -.-> P
+  PJ -.-> VM
+  V --> VM[Vision-capable model]
+  P --> O([Output])
+  VM --> O
+`} />
+
+## Download Pipeline
+
+The app uses a **fallback downloader chain**:
+
+1. **yt-dlp** — YouTube, Instagram, TikTok, Twitter/X, Reddit, Facebook
+2. **YouTube** (`pytubefix`) — fallback if yt-dlp fails
+3. **Cobalt** — fallback for other HTTP video URLs
+
+If a downloader does not support a URL or fails, the next one is tried automatically.
+
+## Key Files
+
+| File | Purpose |
+|------|---------|
+| `summarizer.yaml` | Provider settings and defaults. Generate with `python -m summarizer --init-config`. |
+| `.env` | API keys matched by URL keyword or conventional env var names |
+| `summarizer/prompts.json` | Summary style templates |
+
+## Processing Paths
+
+- **Transcript path** (default): downloads audio/video, transcribes with Whisper or captions, caches the complete transcript, optionally selects passages with JEV, then summarizes with an LLM.
+- **Visual path** (`--visual`): sends the video directly to a vision-capable model, skipping transcription. Uses the same prompts, provider config, and `.env` keys as the transcript path. Supports `base64` chunks (default) and `url` passthrough for YouTube.
+
+See [Visual Mode](/internal/features/visual-mode/) for provider setup and [Transcription](/internal/features/transcription/) for Whisper options.
+
+## Notes
+
+> **Tip:** If YouTube captions are unavailable, the tool automatically falls back to audio download + Whisper transcription.
+>
+> **Tip:** Transcripts are cached in memory by default. Re-summarizing the same source with a different style, provider, or JEV selection skips transcription entirely. Disable with `cache-transcript: false` in `summarizer.yaml`.
+
+- Cloud Whisper uses **Groq Cloud API** and requires a Groq API key.
+- The Docker image does **not** include Local Whisper and is aimed at lightweight VPS deployment.

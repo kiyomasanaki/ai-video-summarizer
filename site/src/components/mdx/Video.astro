@@ -1,0 +1,15 @@
+---
+// <Video src poster? preload?> — root-relative paths are resolved against the site base.
+import { withBase } from "@/url";
+
+interface Props {
+  src: string;
+  poster?: string;
+  preload?: "none" | "metadata" | "auto";
+}
+const { src, poster, preload = "metadata" } = Astro.props;
+---
+
+<video controls playsinline width="100%" preload={preload} poster={poster && withBase(poster)}>
+  <source src={withBase(src)} type="video/mp4" />
+</video>

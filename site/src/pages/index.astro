@@ -1,0 +1,18 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import LandingNav from "@/components/landing/LandingNav.astro";
+import Hero from "@/components/landing/Hero.astro";
+import SourceWall from "@/components/landing/SourceWall.astro";
+import Features from "@/components/landing/Features.astro";
+import Footer from "@/components/Footer.astro";
+---
+
+<Layout title="AI Video Summarizer">
+  <LandingNav />
+  <main class="overflow-x-clip px-5 pb-20 sm:px-10 md:pb-0">
+    <Hero />
+    <SourceWall />
+    <Features />
+  </main>
+  <Footer />
+</Layout>

@@ -1,0 +1,24 @@
+---
+title: "Transcript Cache"
+---
+
+Once a video has been transcribed, its transcript is kept so you can summarize it again **without waiting for transcription**.
+
+## What Reuses the Transcript
+
+Running the same video again with a different:
+
+- summary style
+- output language
+- JEV include or exclude rule
+
+starts immediately from the stored transcript.
+
+## What Triggers a New Transcription
+
+Changing the source or the **Language** setting produces a new transcript.
+
+## Notes
+
+- [Visual mode](/docs/features/visual-mode/) does not use transcripts, so it does not use this cache.
+- JEV prefiltering never changes the stored transcript: each run filters the full transcript again. See [JEV Prefiltering](/docs/features/jev-prefiltering/).

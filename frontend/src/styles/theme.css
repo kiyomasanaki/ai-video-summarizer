@@ -1,0 +1,216 @@
+/* Variables de thème, reset, fond animé (étoiles + halo) et effet de transition
+   de thème (cercle qui grandit avec un bord flou, View Transitions API). */
+
+@property --r {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+:root,
+:root[data-theme="dark"] {
+  --bg-grad-start: #05070f;
+  --bg-grad-end: #0a1230;
+  --accent: #3b82f6;
+  --accent-2: #60a5fa;
+  --violet-glow: rgba(139, 92, 246, 0.35);
+  --text-primary: #eef2ff;
+  --text-secondary: rgba(226, 232, 255, 0.68);
+  --text-muted: rgba(226, 232, 255, 0.42);
+  --glass-bg: rgba(255, 255, 255, 0.045);
+  --glass-bg-strong: rgba(255, 255, 255, 0.08);
+  --glass-border: rgba(255, 255, 255, 0.14);
+  --glass-border-strong: rgba(255, 255, 255, 0.3);
+  --glass-blur: 18px;
+  --shadow-glow: 0 0 40px rgba(59, 130, 246, 0.22);
+  --success: #34d399;
+  --warning: #fbbf24;
+  --danger: #f87171;
+  --star-opacity: 1;
+  --ray-opacity: 0;
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --bg-grad-start: #eef4fc;
+  --bg-grad-end: #dbe7f8;
+  --accent: #2563eb;
+  --accent-2: #3b82f6;
+  --violet-glow: rgba(99, 102, 241, 0.16);
+  --text-primary: #0f1b33;
+  --text-secondary: rgba(15, 27, 51, 0.68);
+  --text-muted: rgba(15, 27, 51, 0.48);
+  --glass-bg: rgba(255, 255, 255, 0.55);
+  --glass-bg-strong: rgba(255, 255, 255, 0.75);
+  --glass-border: rgba(255, 255, 255, 0.85);
+  --glass-border-strong: rgba(130, 160, 220, 0.65);
+  --glass-blur: 20px;
+  --shadow-glow: 0 0 36px rgba(37, 99, 235, 0.14);
+  --success: #059669;
+  --warning: #b45309;
+  --danger: #dc2626;
+  --star-opacity: 0;
+  --ray-opacity: 1;
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    Helvetica,
+    Arial,
+    sans-serif;
+  color: var(--text-primary);
+  background: linear-gradient(160deg, var(--bg-grad-start), var(--bg-grad-end));
+  min-height: 100vh;
+  overflow-x: hidden;
+  transition:
+    background 0.4s ease,
+    color 0.4s ease;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+/* --- Fond : étoiles scintillantes + halo bleu/violet qui dérive doucement --- */
+
+.starfield {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: var(--star-opacity);
+  transition: opacity 0.6s ease;
+}
+
+.starfield::before,
+.starfield::after {
+  content: "";
+  position: absolute;
+  inset: -10%;
+  background-repeat: repeat;
+  background-image:
+    radial-gradient(1.4px 1.4px at 10% 20%, #fff, transparent),
+    radial-gradient(1px 1px at 80% 10%, #fff, transparent),
+    radial-gradient(1px 1px at 50% 70%, #fff, transparent),
+    radial-gradient(1.4px 1.4px at 30% 80%, #fff, transparent),
+    radial-gradient(1px 1px at 70% 50%, #fff, transparent),
+    radial-gradient(1px 1px at 90% 90%, #fff, transparent),
+    radial-gradient(1px 1px at 15% 60%, #fff, transparent),
+    radial-gradient(1.4px 1.4px at 60% 30%, #fff, transparent);
+  background-size: 420px 420px;
+  animation: twinkle 7s ease-in-out infinite;
+}
+
+.starfield::after {
+  background-size: 560px 560px;
+  animation-duration: 10s;
+  animation-delay: -4s;
+  opacity: 0.6;
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.halo {
+  position: fixed;
+  z-index: 0;
+  top: -15%;
+  left: -15%;
+  width: 60vmax;
+  height: 60vmax;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--violet-glow), transparent 70%);
+  filter: blur(40px);
+  pointer-events: none;
+  animation: halo-move 26s ease-in-out infinite alternate;
+}
+
+@keyframes halo-move {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(18vw, 14vh) scale(1.15);
+  }
+  100% {
+    transform: translate(4vw, 28vh) scale(1);
+  }
+}
+
+/* --- Transition de thème : cercle qui grandit depuis le bouton, bord flou --- */
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 0;
+}
+
+::view-transition-new(root) {
+  z-index: 1;
+  mask-image: radial-gradient(
+    circle at var(--x, 50%) var(--y, 50%),
+    #000 calc(var(--r) - 60px),
+    transparent var(--r)
+  );
+  mask-repeat: no-repeat;
+  -webkit-mask-image: radial-gradient(
+    circle at var(--x, 50%) var(--y, 50%),
+    #000 calc(var(--r) - 60px),
+    transparent var(--r)
+  );
+  -webkit-mask-repeat: no-repeat;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .starfield::before,
+  .starfield::after,
+  .halo {
+    animation: none !important;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

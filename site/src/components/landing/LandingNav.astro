@@ -1,0 +1,109 @@
+---
+import { withBase } from "@/url";
+// Darkminimal's floating pill nav, pointed at the landing sections and the docs.
+import { icon } from "../icons";
+
+const navItems = [
+  { label: "Features", href: "#features", icon: "palette" },
+  { label: "Docs", href: withBase("/docs/welcome/"), icon: "book" },
+];
+---
+
+<div class="flex justify-center w-full">
+  <nav
+    id="main-nav"
+    class="fixed left-1/2 z-[100] border border-transparent backdrop-blur-xl transition-all duration-500 ease-in-out md:top-6 md:bottom-auto bottom-0 w-full md:w-[80%]"
+  >
+    <div class="mx-auto flex items-center justify-center p-3 md:px-5">
+      <a href="#home" class="mr-auto hidden items-center gap-2 md:flex" aria-label="Back to top">
+        <img src={withBase("/favicon.svg")} alt="" class="size-7" width="28" height="28" />
+        <span class="font-semibold tracking-tight"><span class="text-[var(--sec)]">AI</span> Video Summarizer</span>
+      </a>
+      <ul class="flex w-full justify-between md:w-auto md:justify-center md:gap-10">
+        {
+          navItems.map((item) => (
+            <li class="flex-1 md:flex-none">
+              <a
+                href={item.href}
+                class="group relative flex flex-col items-center gap-1 text-xs text-[var(--white-icon)] transition-colors hover:text-white md:text-[0.95rem]"
+              >
+                <div class="nav-indicator absolute -left-4 top-1/2 hidden size-1.5 -translate-y-1/2 scale-0 rounded-full bg-[#A9FF5B] opacity-0 transition-all duration-300 md:block" />
+                <span class="flex size-6 items-center justify-center md:hidden" set:html={icon(item.icon, "size-5")} />
+                <span>{item.label}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </nav>
+</div>
+
+<style>
+  nav {
+    transform: translateX(-50%);
+    background-color: var(--background);
+    transition:
+      background-color 0.3s ease,
+      border-radius 0.3s ease,
+      border-color 0.3s ease;
+  }
+  @media (max-width: 767px) {
+    nav {
+      border-top-color: #ffffff10;
+      background-color: #101010e6;
+    }
+  }
+  nav.scrolling {
+    background-color: #141414cc;
+    border-color: #ffffff10;
+  }
+  @media (min-width: 768px) {
+    nav.scrolling {
+      border-radius: 9999px;
+    }
+  }
+  nav a.active .nav-indicator {
+    transform: translateY(-50%) scale(1);
+    opacity: 1;
+  }
+  nav a.active {
+    color: white !important;
+  }
+</style>
+
+<script>
+  const nav = document.getElementById("main-nav");
+  const maxScroll = 1000;
+  let rafId: number | null = null;
+
+  function updateNav() {
+    if (window.scrollY > 0) {
+      nav?.classList.add("scrolling");
+      const progress = 1 - Math.pow(1 - Math.min(window.scrollY / maxScroll, 1), 4);
+      const minWidth = 640;
+      const maxWidth = window.innerWidth * 0.8;
+      if (window.innerWidth >= 768) {
+        nav?.style.setProperty("width", `${Math.max(minWidth, maxWidth - (maxWidth - minWidth) * progress)}px`);
+      }
+    } else {
+      nav?.classList.remove("scrolling");
+      nav?.style.removeProperty("width");
+    }
+    rafId = null;
+  }
+  window.addEventListener("scroll", () => (rafId ??= requestAnimationFrame(updateNav)), { passive: true });
+
+  const navLinks = document.querySelectorAll("#main-nav a[href^='#']");
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        navLinks.forEach((link) => link.classList.remove("active"));
+        document.querySelector(`#main-nav a[href="#${entry.target.id}"]`)?.classList.add("active");
+      });
+    },
+    { rootMargin: "-45% 0px -45% 0px" },
+  );
+  document.querySelectorAll("section[id]").forEach((s) => observer.observe(s));
+</script>

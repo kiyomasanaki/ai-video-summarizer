@@ -1,0 +1,28 @@
+---
+import { withBase } from "@/url";
+---
+
+<section id="demo" class="scroll-mt-24 border-t border-[#ffffff10] py-24">
+  <div class="mx-auto max-w-6xl">
+    <h2 class="mb-2 text-lg text-[var(--sec)] shiny-sec">See it run</h2>
+    <h3 class="mb-4 text-4xl font-medium tracking-tight md:text-5xl">The whole pipeline in two minutes</h3>
+    <p class="mb-12 max-w-2xl text-[var(--white-icon)]">
+      Captions first, your own endpoint and key, a cached transcript you can re-summarize in another style.
+    </p>
+
+    <div class="relative">
+      <div class="pointer-events-none absolute -inset-x-10 -inset-y-10 rounded-[3rem] bg-[radial-gradient(ellipse_at_center,_#a476ff26_0%,_transparent_65%)]"></div>
+      <div class="relative overflow-hidden rounded-3xl border border-[#ffffff14] bg-[#0b0b0b] shadow-[0_40px_80px_-40px_#a476ff66]">
+        <div class="flex items-center gap-1.5 border-b border-[#ffffff10] px-4 py-3">
+          <span class="size-3 rounded-full bg-[#ff5f57]"></span>
+          <span class="size-3 rounded-full bg-[#febc2e]"></span>
+          <span class="size-3 rounded-full bg-[#28c840]"></span>
+          <span class="mx-auto rounded-md bg-[#ffffff08] px-3 py-0.5 text-xs text-[#8a8a8a]">summarize — demo · 2:01</span>
+        </div>
+        <video class="block aspect-video w-full" controls playsinline preload="none" poster={withBase("/video-poster.jpg")}>
+          <source src={withBase("/videos/video.mp4")} type="video/mp4" />
+        </video>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,58 @@
+---
+import Logo from "./Logo.astro";
+import { docHref } from "@/nav";
+
+const columns = [
+  {
+    title: "Docs",
+    links: [
+      { label: "Welcome", href: docHref("welcome") },
+      { label: "Troubleshooting", href: docHref("usage/errors-and-troubleshooting") },
+    ],
+  },
+  {
+    title: "Features",
+    links: [
+      { label: "Summary Styles", href: docHref("usage/summary-styles") },
+      { label: "Visual Mode", href: docHref("features/visual-mode") },
+      { label: "JEV Prefiltering", href: docHref("features/jev-prefiltering") },
+      { label: "Transcript Cache", href: docHref("features/caching") },
+    ],
+  },
+];
+---
+
+<footer class="border-t border-[#ffffff10] px-6 py-14 sm:px-10">
+  <div class="mx-auto grid max-w-6xl gap-10 md:grid-cols-[1.4fr_repeat(2,1fr)]">
+    <div class="space-y-4">
+      <Logo />
+      <p class="max-w-xs text-sm text-[var(--white-icon)]">
+        Summarize any video with AI: Q&amp;A, key insights, fact-checks, tutorials and diagrams.
+      </p>
+    </div>
+    {
+      columns.map((c) => (
+        <div>
+          <p class="mb-3 text-sm font-medium text-[var(--white)]">{c.title}</p>
+          <ul class="space-y-2">
+            {c.links.map((l) => (
+              <li>
+                <a
+                  href={l.href}
+                  {...(l.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                  class="text-sm text-[var(--white-icon)] transition hover:text-[var(--sec)]"
+                >
+                  {l.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </div>
+  <p class="mx-auto mt-12 max-w-6xl border-t border-[#ffffff10] pt-6 text-center text-xs text-[var(--white-icon)]">
+    © {new Date().getFullYear()} AI Video Summarizer · Design based on{" "}
+    <a href="https://github.com/Gothsec/dark-minimal" target="_blank" rel="noopener noreferrer" class="hover:text-[var(--sec)]">Darkminimal</a>
+  </p>
+</footer>
