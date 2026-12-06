@@ -1,0 +1,21 @@
+---
+import { withBase } from "@/url";
+import Layout from "@/layouts/Layout.astro";
+import LetterGlitch from "@/React/LetterGlitch.tsx";
+---
+
+<Layout title="Not found">
+  <main class="relative grid min-h-screen place-items-center overflow-hidden px-6">
+    <div class="absolute inset-0 opacity-40">
+      <LetterGlitch client:idle glitchColors={["#5e4491", "#A476FF", "#241a38"]} glitchSpeed={60} centerVignette={true} outerVignette={true} smooth={true} />
+    </div>
+    <div class="relative text-center">
+      <p class="text-8xl font-semibold shiny-sec">404</p>
+      <p class="mt-4 text-lg text-[var(--white-icon)]">This page was summarized out of existence.</p>
+      <div class="mt-8 flex justify-center gap-3">
+        <a href={withBase("/")} class="rounded-xl bg-[var(--sec)] px-5 py-3 font-semibold text-[var(--background)]">Home</a>
+        <a href={withBase("/docs/welcome/")} class="rounded-xl border border-[var(--white-icon-tr)] bg-[#1414149c] px-5 py-3 text-[var(--white-icon)] hover:text-white">Docs</a>
+      </div>
+    </div>
+  </main>
+</Layout>

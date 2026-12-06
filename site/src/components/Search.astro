@@ -1,0 +1,62 @@
+---
+// Pagefind modal search (index built by astro-pagefind after `astro build`).
+import PagefindConfig from "astro-pagefind/components/PagefindConfig.astro";
+import { icon } from "./icons";
+interface Props {
+  compact?: boolean;
+  /** Render the modal itself; only one Search per page should do this. */
+  modal?: boolean;
+}
+const { compact = false, modal = true } = Astro.props;
+---
+
+{modal && <PagefindConfig />}
+<button
+  type="button"
+  data-search-open
+  class={`flex items-center gap-2 text-sm text-[var(--white-icon)] border border-[var(--white-icon-tr)] bg-[#1414149c] hover:bg-[var(--white-icon-tr)] hover:text-[var(--white)] transition rounded-xl ${compact ? "p-2.5" : "px-3 py-2 w-full max-w-xs"}`}
+  aria-label="Search the docs"
+>
+  <Fragment set:html={icon("search", "size-4 shrink-0")} />
+  {
+    !compact && (
+      <>
+        <span class="flex-1 text-left">Search docs…</span>
+        <kbd class="hidden sm:inline text-[11px] px-1.5 py-0.5 rounded-md border border-[var(--white-icon-tr)] font-sans">Ctrl K</kbd>
+      </>
+    )
+  }
+</button>
+{modal && <pagefind-modal data-pf-theme="dark"></pagefind-modal>}
+
+<style is:global>
+  /* `html` prefix outranks Pagefind's own [data-pf-theme="dark"] block. */
+  html pagefind-modal,
+  html [data-pf-theme="dark"] {
+    --pf-background: #121212;
+    --pf-text: #dfdfdf;
+    --pf-text-secondary: #9a9a9a;
+    --pf-border: #ffffff14;
+    --pf-border-focus: #a476ff;
+    --pf-outline-focus: #a476ff;
+    --pf-hover: #a476ff14;
+    --pf-mark: #a476ff55;
+    --pf-font: "Montserrat Variable", system-ui, sans-serif;
+    --pf-border-radius: 0.875rem;
+    --pf-modal-backdrop: rgba(5, 5, 5, 0.75);
+  }
+</style>
+
+<script>
+  function openSearch() {
+    const modal = document.querySelector("pagefind-modal") as (HTMLElement & { open?: () => void }) | null;
+    modal?.open?.();
+  }
+  document.querySelectorAll("[data-search-open]").forEach((b) => b.addEventListener("click", openSearch));
+  document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      openSearch();
+    }
+  });
+</script>

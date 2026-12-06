@@ -1,0 +1,59 @@
+---
+import { Code } from "astro-expressive-code/components";
+import Tabs from "../mdx/Tabs.astro";
+import Tab from "../mdx/Tab.astro";
+import { docHref } from "@/nav";
+
+// Commands copied from README.md.
+const pipx = `pipx install ai-video-summarizer
+summarizer --init-config
+echo "GROQ_API_KEY=your_key_here" > .env
+summarizer --source "https://www.youtube.com/watch?v=arj7oStGLkU"`;
+
+const docker = `git clone https://github.com/kiyomasanaki/ai-video-summarizer.git && cd ai-video-summarizer
+cp summarizer.docker.yaml summarizer.yaml
+cp .env.example .env    # add an API key and SUMMARIZER_ACCESS_CODE
+docker network create traefik    # once
+docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --build    # → http://127.0.0.1:8000`;
+
+const steps = [
+  { n: "01", title: "Install", text: "Python 3.10+ and ffmpeg on PATH. pipx keeps it isolated." },
+  { n: "02", title: "Add a key", text: "Any OpenAI-compatible key in .env — Groq has a free tier." },
+  { n: "03", title: "Summarize", text: "Point it at a URL or a file. Markdown lands in summaries/." },
+];
+---
+
+<section id="quickstart" class="scroll-mt-24 border-t border-[#ffffff10] py-24">
+  <div class="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[0.9fr_1.1fr]">
+    <div>
+      <h2 class="mb-2 text-lg text-[var(--sec)] shiny-sec">Quick start</h2>
+      <h3 class="mb-8 text-4xl font-medium tracking-tight md:text-5xl">Running in a minute</h3>
+      <ol class="space-y-6">
+        {
+          steps.map((s) => (
+            <li class="flex gap-4">
+              <span class="font-mono text-sm text-[var(--sec)]">{s.n}</span>
+              <div>
+                <p class="font-semibold">{s.title}</p>
+                <p class="text-sm text-[var(--white-icon)]">{s.text}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+      <a href={docHref("getting-started/installation")} class="mt-8 inline-block text-sm text-[var(--sec)] hover:underline">
+        All installation options →
+      </a>
+    </div>
+    <div class="min-w-0">
+      <Tabs>
+        <Tab title="pipx">
+          <Code code={pipx} lang="bash" frame="terminal" title="Terminal" />
+        </Tab>
+        <Tab title="Docker">
+          <Code code={docker} lang="bash" frame="terminal" title="Terminal" />
+        </Tab>
+      </Tabs>
+    </div>
+  </div>
+</section>

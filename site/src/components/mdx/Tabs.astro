@@ -1,0 +1,68 @@
+---
+// Fern-compatible <Tabs><Tab title="…">…</Tab></Tabs>. Titles are read from the rendered
+// children so the tab bar is server-rendered; the script only switches panels.
+const html = await Astro.slots.render("default");
+const titles = [...html.matchAll(/data-tab-title="([^"]*)"/g)].map((m) => m[1]);
+const decode = (s: string) => s.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+---
+
+<!-- No not-prose here: the panels must keep the page's prose styles. -->
+<div class="tabs my-6 rounded-2xl border border-[#ffffff10] bg-[#0d0d0d]" data-tabs>
+  <div role="tablist" class="flex gap-1 overflow-x-auto border-b border-[#ffffff10] p-1.5">
+    {
+      titles.map((t, i) => (
+        <button
+          type="button"
+          role="tab"
+          aria-selected={i === 0 ? "true" : "false"}
+          data-tab-button={i}
+          class="shrink-0 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm text-[var(--white-icon)] transition hover:text-[var(--white)] aria-selected:bg-[#a476ff1f] aria-selected:text-[var(--white)]"
+        >
+          {decode(t)}
+        </button>
+      ))
+    }
+  </div>
+  <div class="tab-panels p-4 sm:p-5">
+    <Fragment set:html={html} />
+  </div>
+</div>
+
+<style is:global>
+  .tabs [role="tablist"] {
+    scrollbar-width: none;
+  }
+  .tabs [role="tablist"]::-webkit-scrollbar {
+    display: none;
+  }
+  .tabs [data-tab-panel]:not(:first-child) {
+    display: none;
+  }
+  .tabs[data-ready] [data-tab-panel] {
+    display: none;
+  }
+  .tabs[data-ready] [data-tab-panel][data-active] {
+    display: block;
+  }
+  .tabs .tab-panels > [data-tab-panel] > :first-child {
+    margin-top: 0;
+  }
+  .tabs .tab-panels > [data-tab-panel] > :last-child {
+    margin-bottom: 0;
+  }
+</style>
+
+<script>
+  function setup(root: HTMLElement) {
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>(":scope > [role=tablist] > [data-tab-button]")];
+    const panels = [...root.querySelectorAll<HTMLElement>(":scope > .tab-panels > [data-tab-panel]")];
+    const select = (i: number) => {
+      buttons.forEach((b, j) => b.setAttribute("aria-selected", String(i === j)));
+      panels.forEach((p, j) => p.toggleAttribute("data-active", i === j));
+    };
+    buttons.forEach((b, i) => b.addEventListener("click", () => select(i)));
+    select(0);
+    root.setAttribute("data-ready", "");
+  }
+  document.querySelectorAll<HTMLElement>("[data-tabs]").forEach(setup);
+</script>

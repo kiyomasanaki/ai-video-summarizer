@@ -1,0 +1,212 @@
+---
+import { withBase } from "@/url";
+import Layout from "./Layout.astro";
+import Logo from "@/components/Logo.astro";
+import Search from "@/components/Search.astro";
+import Footer from "@/components/Footer.astro";
+import { icon } from "@/components/icons";
+import { helpNav, internalNav, docHref, internalHref } from "@/nav";
+
+interface Props {
+  title: string;
+  description?: string;
+  slug: string;
+  headings: { depth: number; slug: string; text: string }[];
+  /** `help`: public client docs; `internal`: self-hosting docs, dev server only. */
+  variant: "help" | "internal";
+}
+
+const { title, description, slug, headings, variant } = Astro.props;
+const nav = variant === "help" ? helpNav : internalNav;
+const href = variant === "help" ? docHref : internalHref;
+const flatNav = nav.flatMap((s) => s.items);
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const index = flatNav.findIndex((i) => i.slug === slug);
+const prev = index > 0 ? flatNav[index - 1] : undefined;
+const next = index >= 0 && index < flatNav.length - 1 ? flatNav[index + 1] : undefined;
+const section = nav.find((s) => s.items.some((i) => i.slug === slug));
+---
+
+<Layout title={title} description={description}>
+  <header class="sticky top-0 z-50 h-16 border-b border-[#ffffff10] bg-[#101010d9] backdrop-blur-xl">
+    <div class="mx-auto flex h-full max-w-[90rem] items-center gap-3 px-4 sm:px-6">
+      <button
+        type="button"
+        class="lg:hidden -ml-1 rounded-lg p-2 text-[var(--white-icon)] hover:text-[var(--white)] hover:bg-[var(--white-icon-tr)]"
+        aria-label="Open navigation"
+        aria-controls="docs-sidebar"
+        aria-expanded="false"
+        data-sidebar-toggle
+      >
+        <Fragment set:html={icon("menu", "size-5")} />
+      </button>
+      <Logo />
+      <span class="hidden sm:inline rounded-full border border-[#a476ff40] bg-[#a476ff12] px-2 py-0.5 text-[11px] font-medium text-[var(--sec)]">{variant === "help" ? "docs" : "internal"}</span>
+      <div class="hidden flex-1 justify-center md:flex"><Search /></div>
+      <div class="ml-auto flex items-center gap-1 md:ml-0">
+        <div class="md:hidden"><Search compact modal={false} /></div>
+        <a href={withBase("/")} class="hidden sm:block rounded-lg px-3 py-2 text-sm text-[var(--white-icon)] hover:text-[var(--white)] transition">Home</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="mx-auto flex max-w-[90rem]">
+    <div class="fixed inset-0 top-16 z-30 hidden bg-black/60 backdrop-blur-sm lg:hidden" data-sidebar-backdrop></div>
+    <aside
+      id="docs-sidebar"
+      class="fixed bottom-0 left-0 top-16 z-40 w-[18rem] -translate-x-full overflow-y-auto border-r border-[#ffffff10] bg-[var(--background)] px-4 py-8 transition-transform duration-300 lg:sticky lg:z-0 lg:h-[calc(100vh-4rem)] lg:translate-x-0 lg:border-r-0"
+      data-sidebar
+    >
+      <nav aria-label="Documentation">
+        {
+          nav.map((s) => (
+            <div class="mb-7">
+              <p class="mb-2 px-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8a8a8a]">{s.label}</p>
+              <ul class="space-y-0.5">
+                {s.items.map((item) => {
+                  const active = item.slug === slug;
+                  return (
+                    <li>
+                      <a
+                        href={href(item.slug)}
+                        aria-current={active ? "page" : undefined}
+                        class:list={[
+                          "relative block rounded-lg px-3 py-1.5 text-sm transition",
+                          active
+                            ? "bg-[#a476ff17] text-[var(--white)] font-medium before:absolute before:left-0 before:top-1/2 before:h-4 before:w-[3px] before:-translate-y-1/2 before:rounded-full before:bg-[var(--sec)]"
+                            : "text-[var(--white-icon)] hover:bg-[#ffffff08] hover:text-[var(--white)]",
+                        ]}
+                      >
+                        {item.label}
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))
+        }
+      </nav>
+    </aside>
+
+    <main class="min-w-0 flex-1 px-4 pb-16 pt-10 sm:px-8 lg:px-12">
+      <div class="mx-auto max-w-3xl">
+        <p class="mb-3 text-sm font-medium text-[var(--sec)]">{section?.label ?? "Docs"}</p>
+        <h1 class="text-4xl font-medium tracking-tight text-[var(--white)] sm:text-5xl text-balance" data-pagefind-meta="title">{title}</h1>
+        {description && <p class="mt-4 text-lg text-[var(--white-icon)]">{description}</p>}
+        <div class="mt-8 h-px bg-gradient-to-r from-[#a476ff66] via-[#ffffff14] to-transparent"></div>
+
+        <article class="prose prose-summarize mt-8 sm:prose-lg sm:text-[1rem]" data-pagefind-body>
+          <slot />
+        </article>
+
+        <nav class="mt-14 grid border-t border-[#ffffff10] pt-6 gap-4 sm:grid-cols-2" aria-label="Pagination">
+          {
+            prev ? (
+              <a href={href(prev.slug)} class="group rounded-2xl border border-[#ffffff10] p-4 transition hover:border-[#a476ff55] hover:bg-[#a476ff08]">
+                <span class="text-xs text-[var(--white-icon)]">← Previous</span>
+                <span class="mt-1 block font-medium text-[var(--white)] group-hover:text-[var(--sec)]">{prev.label}</span>
+              </a>
+            ) : (
+              <span />
+            )
+          }
+          {
+            next && (
+              <a href={href(next.slug)} class="group rounded-2xl border border-[#ffffff10] p-4 text-right transition hover:border-[#a476ff55] hover:bg-[#a476ff08]">
+                <span class="text-xs text-[var(--white-icon)]">Next →</span>
+                <span class="mt-1 block font-medium text-[var(--white)] group-hover:text-[var(--sec)]">{next.label}</span>
+              </a>
+            )
+          }
+        </nav>
+      </div>
+    </main>
+
+    <aside class="hidden w-60 shrink-0 xl:block">
+      {
+        toc.length > 0 && (
+          <div class="sticky top-16 max-h-[calc(100vh-4rem)] overflow-y-auto py-10 pr-4">
+            <p class="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8a8a8a]">On this page</p>
+            <ul class="space-y-1 border-l border-[#ffffff10] text-sm" data-toc>
+              {toc.map((h) => (
+                <li>
+                  <a
+                    href={`#${h.slug}`}
+                    data-toc-link={h.slug}
+                    class:list={[
+                      "-ml-px block border-l border-transparent py-1 text-[var(--white-icon)] transition hover:text-[var(--white)]",
+                      h.depth === 3 ? "pl-6 text-[0.8rem]" : "pl-3",
+                    ]}
+                  >
+                    {h.text}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
+    </aside>
+  </div>
+
+  <Footer />
+</Layout>
+
+<style is:global>
+  [data-toc-link].active {
+    color: var(--white);
+    border-color: var(--sec);
+  }
+  [data-sidebar].open {
+    transform: translateX(0);
+  }
+  .prose video {
+    border-radius: 1rem;
+    border: 1px solid #ffffff14;
+    box-shadow: 0 30px 60px -30px rgba(164, 118, 255, 0.35);
+  }
+  @media (max-width: 767px) {
+    .prose table {
+      display: block;
+      overflow-x: auto;
+    }
+  }
+  pre.mermaid,
+  pre.mermaid * {
+    font-family: "Montserrat Variable", system-ui, sans-serif;
+  }
+</style>
+
+<script>
+  const sidebar = document.querySelector<HTMLElement>("[data-sidebar]");
+  const backdrop = document.querySelector<HTMLElement>("[data-sidebar-backdrop]");
+  const toggle = document.querySelector<HTMLButtonElement>("[data-sidebar-toggle]");
+  const setOpen = (open: boolean) => {
+    sidebar?.classList.toggle("open", open);
+    backdrop?.classList.toggle("hidden", !open);
+    toggle?.setAttribute("aria-expanded", String(open));
+  };
+  toggle?.addEventListener("click", () => setOpen(!sidebar?.classList.contains("open")));
+  backdrop?.addEventListener("click", () => setOpen(false));
+  document.addEventListener("keydown", (e) => e.key === "Escape" && setOpen(false));
+  sidebar?.querySelector("[aria-current=page]")?.scrollIntoView({ block: "center" });
+
+  // Scrollspy for the right-hand table of contents.
+  const links = new Map<string, HTMLElement>();
+  document.querySelectorAll<HTMLElement>("[data-toc-link]").forEach((a) => links.set(a.dataset.tocLink!, a));
+  if (links.size) {
+    const targets = [...links.keys()].map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
+    let ticking = false;
+    const update = () => {
+      // Active heading = last one whose top has passed below the sticky header.
+      let current = targets[0];
+      for (const t of targets) if (t.getBoundingClientRect().top < 120) current = t;
+      links.forEach((a) => a.classList.remove("active"));
+      links.get(current.id)?.classList.add("active");
+      ticking = false;
+    };
+    window.addEventListener("scroll", () => !ticking && (ticking = true) && requestAnimationFrame(update), { passive: true });
+    update();
+  }
+</script>

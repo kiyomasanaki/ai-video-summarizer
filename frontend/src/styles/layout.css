@@ -1,0 +1,144 @@
+/* Structure de l'application : rail d'icônes, zone de contenu, grille du
+   tableau de bord. Mobile d'abord : le rail devient une barre basse. */
+
+.app-shell {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  min-height: 100vh;
+}
+
+.icon-rail {
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: 76px;
+  height: 100vh;
+  padding: 20px 0;
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border-right: 1px solid var(--glass-border);
+  flex-shrink: 0;
+}
+
+.icon-rail__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 56px;
+  padding: 10px 4px;
+  border: none;
+  background: transparent;
+  border-radius: 14px;
+  color: var(--text-secondary);
+  font-size: 11px;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.icon-rail__item:hover {
+  background: var(--glass-bg-strong);
+  color: var(--text-primary);
+}
+
+.icon-rail__item.is-active {
+  background: linear-gradient(160deg, var(--accent), var(--accent-2));
+  color: #fff;
+  box-shadow: var(--shadow-glow);
+}
+
+.icon-rail__spacer {
+  flex: 1;
+}
+
+.content {
+  flex: 1;
+  min-width: 0;
+  padding: 20px 24px 100px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.content__topbar {
+  display: none;
+  justify-content: flex-end;
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+
+.dashboard-grid > * {
+  min-width: 0;
+}
+
+.dashboard-grid > .central-input,
+.dashboard-grid > .progress-card,
+.dashboard-grid > .error-card,
+.dashboard-grid > .result-card,
+.dashboard-grid > .style-tiles,
+.dashboard-grid > .stats-tiles {
+  grid-column: 1 / -1;
+}
+
+.stats-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+@media (min-width: 761px) {
+  .content__topbar {
+    display: flex;
+  }
+}
+
+@media (max-width: 760px) {
+  .app-shell {
+    flex-direction: column;
+  }
+
+  .icon-rail {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    top: auto;
+    width: 100%;
+    height: 68px;
+    flex-direction: row;
+    justify-content: space-around;
+    padding: 8px 10px;
+    border-right: none;
+    border-top: 1px solid var(--glass-border);
+    z-index: 20;
+  }
+
+  .icon-rail__spacer {
+    display: none;
+  }
+
+  .content {
+    padding: 16px 14px 92px;
+  }
+
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .stats-tiles {
+    grid-template-columns: 1fr;
+  }
+}

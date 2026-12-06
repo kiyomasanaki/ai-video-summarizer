@@ -1,0 +1,39 @@
+---
+title: "JEV Prefiltering"
+description: "Keep only the parts of a video you care about before it is summarized."
+---
+
+By default, the whole transcript is summarized. **JEV prefiltering** first selects the relevant passages, in their original wording, so the summary focuses on what you asked for.
+
+**How to enable it:** check **Use JEV prefiltering** in the sidebar. The selection fields appear once it is enabled.
+
+It does not apply to [visual mode](/docs/features/visual-mode/) or to the grammar-correction style.
+
+## When to Use It
+
+Long transcripts often contain filler, sponsorships, or topics you do not need.
+
+> **Use cases where JEV prefiltering shines:**
+> - **Podcasts** — keep only the parts about one topic
+> - **Sponsor-heavy videos** — exclude sponsorship and self-promotion
+> - **Long lectures** — keep roughly the most relevant third of the content
+> - **Repeated runs** — change the selection without waiting for transcription again
+
+## Selection Fields
+
+| Field | If left blank | Example |
+| --- | --- | --- |
+| **I want to include only…** | Keeps generally relevant passages | `the part about pricing strategy` |
+| **I want to exclude…** | No additional exclusions | `Sponsorship and self-promotion` |
+
+An included topic can be selected even when it is not the main subject of the video. Exclusions take priority.
+
+## Good to Know
+
+- At most about **35%** of the transcript is kept. This is a ceiling, not a target: irrelevant text is never added to fill the space.
+- If **nothing matches** your rules, no summary is produced. Try a broader description.
+- Selected passages stay in their original order. A passage that mixes a wanted and an excluded topic is dropped as a whole, so an exclusion can also remove useful text next to it. For an important video, compare with JEV disabled.
+
+<Callout type="warning">
+  When you set an include or exclude rule and the filtering step fails, the run stops instead of summarizing the unfiltered transcript. Run it again, or clear the fields.
+</Callout>

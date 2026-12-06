@@ -1,0 +1,18 @@
+---
+// Fern-compatible <Accordion title="…">
+import { icon } from "../icons";
+interface Props {
+  title: string;
+}
+const { title } = Astro.props;
+---
+
+<details class="accordion group border-b border-[#ffffff10] last:border-b-0">
+  <summary class="flex cursor-pointer list-none items-center gap-3 px-4 py-3.5 text-[var(--white)] font-medium transition hover:bg-[#ffffff05] [&::-webkit-details-marker]:hidden">
+    <span class="text-[var(--sec)] transition-transform duration-300 group-open:rotate-90" set:html={icon("chevron", "size-4")} />
+    {title}
+  </summary>
+  <div class="px-4 pb-4 pl-11 [&>:first-child]:mt-0 [&>:last-child]:mb-0">
+    <slot />
+  </div>
+</details>

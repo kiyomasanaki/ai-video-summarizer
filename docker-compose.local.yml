@@ -1,0 +1,16 @@
+# Local development override: publishes the app on 127.0.0.1 only and does not
+# need Traefik.
+#   docker compose -f docker-compose.yml -f docker-compose.local.yml up --build
+# Then open http://127.0.0.1:8000
+#
+# The base file attaches to the external Traefik network. Locally, create it
+# once if it does not exist: docker network create traefik
+
+services:
+  summarizer:
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      - SUMMARIZER_DOMAIN=localhost
+      # Uncomment to skip the access code locally (never in production):
+      # - SUMMARIZER_AUTH_DISABLED=true

@@ -1,0 +1,94 @@
+---
+import { icon } from "../icons";
+import { docHref } from "@/nav";
+import prompts from "../../../../summarizer/prompts.json";
+
+// Feature cards of the landing page.
+const features = [
+  {
+    title: "11+ platforms",
+    icon: "youtube",
+    text: "YouTube, Instagram, TikTok, Twitter/X, Reddit, Facebook, Google Drive, Dropbox and local files.",
+    href: docHref("welcome"),
+    wide: true,
+  },
+  {
+    title: "Two modes",
+    icon: "eye",
+    text: "Summarize what is said, or what is said and shown on screen with visual mode.",
+    href: docHref("features/visual-mode"),
+  },
+  {
+    title: "JEV prefiltering",
+    icon: "filter",
+    text: "Keep only the passages about a topic, or drop sponsorships, before summarizing.",
+    href: docHref("features/jev-prefiltering"),
+  },
+  {
+    title: "Transcript cache",
+    icon: "database",
+    text: "Run the same video again in another style without waiting for transcription again.",
+    href: docHref("features/caching"),
+  },
+  {
+    title: "Web app",
+    icon: "window-maximize",
+    text: "History, interactive diagrams, light and dark themes, and one-click share.",
+    href: docHref("welcome"),
+  },
+];
+const styles = Object.keys(prompts);
+---
+
+<section id="features" class="scroll-mt-24 border-t border-[#ffffff10] py-24">
+  <div class="mx-auto max-w-6xl">
+    <h2 class="mb-2 text-lg text-[var(--sec)] shiny-sec">What it does</h2>
+    <h3 class="mb-4 text-4xl font-medium tracking-tight md:text-5xl">From a link to a document</h3>
+    <p class="mb-12 max-w-2xl text-[var(--white-icon)]">
+      Paste a link or upload a file, optionally filter, then get a summary in the style you pick.
+    </p>
+
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        features.map((f) => (
+          <a
+            href={f.href}
+            class:list={[
+              "group relative overflow-hidden rounded-3xl border border-[#ffffff10] bg-[var(--surface)] p-6 transition duration-300 hover:-translate-y-1 hover:border-[#a476ff55]",
+              f.wide && "lg:col-span-2",
+            ]}
+          >
+            <span class="pointer-events-none absolute -right-20 -top-20 size-56 rounded-full bg-[#a476ff] opacity-0 blur-3xl transition-opacity duration-500 group-hover:opacity-[0.14]" />
+            <span class="mb-5 grid size-11 place-items-center rounded-xl border border-[#a476ff33] bg-[#a476ff12] text-[var(--sec)]" set:html={icon(f.icon, "size-5")} />
+            <h4 class="mb-2 text-xl font-semibold">{f.title}</h4>
+            <p class="text-sm leading-relaxed text-[var(--white-icon)]">{f.text}</p>
+            <span class="mt-4 inline-flex items-center gap-1 text-sm text-[var(--sec)] opacity-0 transition group-hover:opacity-100">
+              Learn more <Fragment set:html={icon("arrow", "size-3.5")} />
+            </span>
+          </a>
+        ))
+      }
+    </div>
+
+    <div class="mt-16 rounded-3xl border border-[#ffffff10] bg-gradient-to-br from-[#a476ff14] via-[var(--surface)] to-[var(--surface)] p-6 md:p-10">
+      <div class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+        <div>
+          <h4 class="text-2xl font-medium">{styles.length} built-in summary styles</h4>
+          <p class="mt-2 max-w-xl text-sm text-[var(--white-icon)]">
+            Pick one per run, or run several on the same video.
+          </p>
+        </div>
+        <a href={docHref("usage/summary-styles")} class="inline-flex items-center gap-1 text-sm text-[var(--sec)] hover:underline">
+          Browse styles <Fragment set:html={icon("arrow", "size-3.5")} />
+        </a>
+      </div>
+      <ul class="mt-8 flex flex-wrap gap-2">
+        {
+          styles.map((s) => (
+            <li class="rounded-full border border-[#ffffff14] bg-[#101010] px-3.5 py-1.5 text-sm text-[var(--white)]">{s}</li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>

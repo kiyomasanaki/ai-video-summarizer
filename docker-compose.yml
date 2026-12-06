@@ -1,0 +1,58 @@
+# Production (veogen): Traefik in front, no published ports.
+# Docker publishes ports by writing its own iptables rules, which bypass the
+# host nftables default-drop policy. The app is therefore reachable ONLY
+# through Traefik on the external ${TRAEFIK_NETWORK} network.
+#
+# Local development: docker compose -f docker-compose.yml -f docker-compose.local.yml up --build
+
+services:
+  summarizer:
+    image: ${SUMMARIZER_IMAGE:-ai-video-summarizer:latest}
+    build: .
+    container_name: summarizer
+    user: "1000:1000"
+    expose:
+      - "8000"
+    volumes:
+      - ./summaries:/app/summaries
+      - ./.env:/app/.env:ro
+      - ./summarizer.yaml:/app/summarizer.yaml
+    env_file:
+      - .env
+    environment:
+      - HOME=/tmp
+      - COBALT_BASE_URL=http://cobalt:9000
+      - SUMMARIZER_KEEP_HISTORY=true
+      - SUMMARIZER_CACHE_PERSIST=true
+    networks:
+      - internal
+      - traefik
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${TRAEFIK_NETWORK:-traefik}
+      - traefik.http.routers.summarizer.rule=Host(`${SUMMARIZER_DOMAIN:?set SUMMARIZER_DOMAIN in .env}`)
+      - traefik.http.routers.summarizer.entrypoints=websecure
+      - traefik.http.routers.summarizer.tls=true
+      - traefik.http.routers.summarizer.tls.certresolver=${TRAEFIK_CERTRESOLVER:-letsencrypt}
+      - traefik.http.services.summarizer.loadbalancer.server.port=8000
+    depends_on:
+      cobalt:
+        condition: service_started
+    restart: unless-stopped
+
+  cobalt:
+    image: ghcr.io/wukko/cobalt:latest
+    container_name: cobalt
+    expose:
+      - "9000"
+    environment:
+      - API_URL=http://cobalt:9000/
+    networks:
+      - internal
+    restart: unless-stopped
+
+networks:
+  internal:
+  traefik:
+    name: ${TRAEFIK_NETWORK:-traefik}
+    external: true

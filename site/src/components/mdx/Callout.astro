@@ -1,0 +1,29 @@
+---
+// Fern-compatible <Callout type="info|warning|success|tip|error|note">
+import { icon } from "../icons";
+
+interface Props {
+  type?: "info" | "warning" | "success" | "tip" | "error" | "note" | "check";
+  title?: string;
+}
+const { type = "info", title } = Astro.props;
+
+type Variant = { icon: string; ring: string; tint: string; label: string };
+const variants = ({
+  info: { icon: "info", ring: "border-[#a476ff40] bg-[#a476ff0d]", tint: "text-[var(--sec)]", label: "Note" },
+  note: { icon: "info", ring: "border-[#a476ff40] bg-[#a476ff0d]", tint: "text-[var(--sec)]", label: "Note" },
+  tip: { icon: "tip", ring: "border-[#5bd6a440] bg-[#5bd6a40d]", tint: "text-[#5bd6a4]", label: "Tip" },
+  success: { icon: "check", ring: "border-[#5bd6a440] bg-[#5bd6a40d]", tint: "text-[#5bd6a4]", label: "Success" },
+  check: { icon: "check", ring: "border-[#5bd6a440] bg-[#5bd6a40d]", tint: "text-[#5bd6a4]", label: "Success" },
+  warning: { icon: "triangle-exclamation", ring: "border-[#ffb35c40] bg-[#ffb35c0d]", tint: "text-[#ffb35c]", label: "Warning" },
+  error: { icon: "error", ring: "border-[#ff737340] bg-[#ff73730d]", tint: "text-[#ff7373]", label: "Danger" },
+} as Record<string, Variant>)[type] ?? { icon: "info", ring: "border-[#a476ff40] bg-[#a476ff0d]", tint: "text-[var(--sec)]", label: "Note" };
+---
+
+<aside class={`not-prose my-6 flex gap-3 rounded-2xl border px-4 py-3.5 ${variants.ring}`} aria-label={title ?? variants.label}>
+  <span class={`mt-0.5 shrink-0 ${variants.tint}`} set:html={icon(variants.icon, "size-5")} />
+  <div class="min-w-0 text-[0.925rem] leading-relaxed text-[#cfcfcf] [&_a]:text-[var(--white)] [&_a]:underline [&_a]:decoration-[#a476ff80] [&_a]:underline-offset-4 hover:[&_a]:text-[var(--sec)] [&_code]:text-[0.85em] [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded-md [&_code]:bg-[#ffffff0d] [&_strong]:text-[var(--white)] [&_strong]:font-semibold [&_p+p]:mt-2">
+    {title && <p class={`mb-1 font-semibold ${variants.tint}`}>{title}</p>}
+    <slot />
+  </div>
+</aside>

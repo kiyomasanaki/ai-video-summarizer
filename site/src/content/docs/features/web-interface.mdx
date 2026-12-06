@@ -1,0 +1,37 @@
+---
+title: "Interface web et déploiement"
+---
+
+L'interface web (dossier `frontend/`, Vite + React) remplace l'appli Streamlit dans l'image Docker. Elle est servie par le serveur FastAPI (`summarizer serve`, port 8000), qui expose aussi l'API historique (`/summarize`, `/providers`...).
+
+## Accès
+
+- **Pages publiques** : l'interface (`/`, `/assets/*`), `/health` et `POST /api/auth`. Tout le reste est protégé.
+- **Routes `/api/*`** : cookie de session obtenu avec le code d'accès (`SUMMARIZER_ACCESS_CODE`). Le cookie est signé, `HttpOnly`, `Secure`, `SameSite=Lax` et valable 30 jours. Changer le code invalide toutes les sessions.
+- **Autres routes** : cookie, ou `Authorization: Bearer <SUMMARIZER_API_TOKEN>` (extension Raycast). Si le jeton est vide, les clients API sont refusés.
+- **Limite d'essais** : 5 essais de code par minute et par IP. Derrière Traefik, renseigner `SUMMARIZER_TRUSTED_PROXIES` avec le réseau de Traefik, sinon la limite devient commune à tout le monde (un avertissement est écrit au démarrage).
+- **Démarrage** : sans code d'accès, le serveur refuse de démarrer, sauf avec `SUMMARIZER_AUTH_DISABLED=true` (développement local uniquement).
+
+## Plafonds de coût
+
+- **`SUMMARIZER_DAILY_LIMIT`** (20 par défaut, 0 = illimité) : nombre de résumés par jour pour tout le monde, interface et API comprises. Le compteur est gardé dans `summaries/.quota.json` et survit aux redémarrages.
+- **`SUMMARIZER_MAX_DURATION_MIN`** (90 par défaut) : les vidéos plus longues sont refusées avant la transcription, sans consommer de quota. Si la durée est inconnue, le résumé est lancé quand même.
+- **`SUMMARIZER_MAX_UPLOAD_MB`** (300 par défaut) : taille maximale d'un fichier envoyé.
+- **Plafond chez le fournisseur** : fixez aussi un plafond de dépenses dans le compte du fournisseur d'IA et chez Groq.
+
+## Sécurité des liens
+
+Seuls les liens `http` et `https` vers des adresses publiques sont acceptés. Les adresses locales, privées (RFC1918), link-local (dont `169.254.169.254`) et IPv6 internes sont refusées. Le contrôle s'applique aussi aux champs `base_url` et `cobalt_url` de l'API.
+
+## Limites connues
+
+- **Un seul worker** : les jobs, la limite d'essais et le verrou du quota sont en mémoire. Ne pas lancer plusieurs workers ni plusieurs répliques.
+- **Redémarrage** : les jobs en cours au moment d'un redémarrage sont perdus. L'interface affiche un message et l'utilisateur relance le résumé. Les résumés terminés restent dans l'historique (`summaries/`).
+- **Concurrence** : 2 résumés tournent en même temps, les suivants attendent.
+
+## Déploiement sur veogen
+
+- **Pas de port publié** : Docker contourne nftables, donc `docker-compose.yml` utilise seulement `expose: 8000` et des labels Traefik (`websecure`, certresolver).
+- **Variables** : à renseigner dans `.env` (voir `.env.example`), dont `SUMMARIZER_DOMAIN`, `TRAEFIK_NETWORK` et `TRAEFIK_CERTRESOLVER`.
+- **Image** : construite par la CI GitLab. `SUMMARIZER_IMAGE` indique l'image à utiliser.
+- **En local** : `docker compose -f docker-compose.yml -f docker-compose.local.yml up --build`, puis ouvrir `http://127.0.0.1:8000`.

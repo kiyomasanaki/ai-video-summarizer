@@ -1,0 +1,50 @@
+---
+title: "Agent Skill"
+---
+
+The repo ships an agent skill, `video-summarizer`, that lets an AI agent (Claude Code, Codex, any agent that reads Agent Skills) summarize a video on request: "résume cette vidéo", "fais-moi un tuto à partir de cette vidéo", "summarize this video".
+
+## Where it lives
+
+| Path | Role |
+|------|------|
+| [`.agents/skills/video-summarizer/`](https://github.com/kiyomasanaki/ai-video-summarizer/tree/main/.agents/skills/video-summarizer) | The skill itself (open Agent Skills convention, read directly by most agents) |
+| `.claude/skills/video-summarizer` | Relative symlink to the folder above, because Claude Code only loads `.claude/skills/`. Restart the Claude Code session after cloning so it shows up in the skill list |
+
+The `.gitignore` ignores `.claude/*` except `.claude/skills/`, so the symlink is committed while local settings such as `.claude/settings.local.json` stay private.
+
+## Two routes
+
+The skill picks a route on its own; an explicit request ("on the server", "en local") wins.
+
+| Route | When | How |
+|-------|------|-----|
+| Local | The agent runs in this repo, with `summarizer.yaml` and a working `python -m summarizer` | Runs the CLI, reads the file saved in `summaries/` |
+| Remote | Otherwise, when `SUMMARIZER_API_URL` and `SUMMARIZER_API_TOKEN` are set | Runs `scripts/remote_summarize.py`, which calls the server API with `Authorization: Bearer` |
+
+For the remote route, set both variables in the agent's environment:
+
+```bash
+export SUMMARIZER_API_URL=https://summarizevideoai.com
+export SUMMARIZER_API_TOKEN=...   # the server's SUMMARIZER_API_TOKEN
+```
+
+The client refuses `http://` to a remote host (the token would travel in clear text), follows no redirect, and never prints the token. It waits up to 20 minutes per request (`--timeout` to change it).
+
+## What it does
+
+- Picks the summary style, output language, filtering (JEV) and visual mode from the wording of the request, without asking questions.
+- Runs the summary once per source and never retries a quota or duration error.
+- Answers with a short header (source, style, language, file) followed by the summary unchanged, and suggests at most two other styles.
+
+## Files
+
+| File | Content |
+|------|---------|
+| `SKILL.md` | Rules, scope and the numbered process |
+| `steps/` | Route choice, request mapping, local run, remote run, self-check |
+| `reference/styles.md` | The 11 summary styles and the wording that selects them |
+| `reference/cli-options.md` | Every CLI option |
+| `reference/api.md` | Endpoints, fields and error codes with their source lines |
+| `scripts/remote_summarize.py` | Remote client, Python standard library only, tested in `tests/test_remote_summarize_skill.py` |
+| `templates/result.md` | Answer format |
