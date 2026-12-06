@@ -20,7 +20,7 @@ Every endpoint below needs `Authorization: Bearer <SUMMARIZER_API_TOKEN>` (`summ
 | Method | Path | Body | Use |
 |---|---|---|---|
 | `POST` | `/summarize` | JSON, `SummarizeRequest` (`summarizer/server.py:86-121`) | One link |
-| `POST` | `/summarize/upload` | `multipart/form-data`: `file` plus the same fields as form fields (`summarizer/server.py:477-504`) | A local file |
+| `POST` | `/summarize/upload` | `multipart/form-data`: `file` plus the same fields as form fields (`summarizer/server.py:503-529`) | A local file |
 | `POST` | `/summarize/batch` | JSON, `BatchRequest` with `sources: [...]` (`summarizer/server.py:136`) | Several links, processed one after the other |
 | `GET` | `/prompts` | none | List the styles |
 | `GET` | `/providers` | none | List the providers |
@@ -53,6 +53,8 @@ Upload accepts video and audio (`.mp4`, `.mp3`, `.wav`, `.m4a`, `.webm`) and tex
 | `output_format` | string | `markdown` (default), `json`, `html` |
 | `use_proxy` | boolean | Route through the server's proxy |
 
+The server refuses `base_url`, `api_key` and `cobalt_url` from clients: pick a `provider` from its config. `type` `Local File` and `TXT` are accepted only on `/summarize/upload`.
+
 ## Responses
 
 `/summarize` and `/summarize/upload` return `SummarizeResponse` (`summarizer/server.py:124`):
@@ -74,14 +76,16 @@ The `detail` field takes four shapes; the script turns each into one readable li
 | Token missing or invalid | 401 | `{"detail": "Authentification requise."}`, header `WWW-Authenticate: Bearer` | `summarizer/web_auth.py:278` |
 | Server without an access code | 503 | `{"detail": "Serveur non configuré : code d'accès manquant."}` | `summarizer/web_auth.py:267` |
 | Link refused (internal address, not http/https, unknown host, empty) | 400 | `{"detail": "<message>"}` | `summarizer/web_api.py:92-96`, messages `summarizer/url_guard.py:45-64` |
-| Video too long | 400 | `{"detail": {"detail": "...", "code": "too_long"}}` | `summarizer/server.py:316` |
-| Daily quota reached | 429 | `{"detail": {"detail": "...", "code": "daily_limit"}}` | `summarizer/server.py:318`, `:524`, `:623` |
-| Upload type other than `TXT` or `Local File` | 400 | `{"detail": "type must be 'TXT' or 'Local File' for uploads"}` | `summarizer/server.py:518-519` |
-| Upload too large, while reading | 413 | `{"detail": "File exceeds maximum upload size of N MB"}` | `summarizer/server.py:540-543` |
+| Video too long | 400 | `{"detail": {"detail": "...", "code": "too_long"}}` | `summarizer/server.py:339` |
+| Daily quota reached | 429 | `{"detail": {"detail": "...", "code": "daily_limit"}}` | `summarizer/server.py:341`, `:550`, `:651` |
+| `base_url`, `api_key` or `cobalt_url` sent by the client | 400 | `{"detail": "<fields> cannot be set by the client: choose a provider from the server config."}` | `summarizer/server.py:301-312` |
+| `type` `Local File` or `TXT` on `/summarize` or `/summarize/batch` | 400 | `{"detail": "Local files must be sent through /summarize/upload."}` | `summarizer/server.py:315-318` |
+| Upload type other than `TXT` or `Local File` | 400 | `{"detail": "type must be 'TXT' or 'Local File' for uploads"}` | `summarizer/server.py:544-545` |
+| Upload too large, while reading | 413 | `{"detail": "File exceeds maximum upload size of N MB"}` | `summarizer/server.py:566-569` |
 | Upload too large, cut by the middleware | 413 | `{"detail": "Fichier trop lourd (maximum N Mo)."}` | `summarizer/web_api.py:177-184` |
 | Field out of range | 422 | `{"detail": [{"loc": [...], "msg": "...", ...}]}` (FastAPI validation) | constraints `summarizer/server.py:86-121` |
-| Summary failed (key, download, model) | 200 | `success: false`, `error`, `error_type` | `summarizer/server.py:277-291`, `:469-475` |
-| Batch item over quota or duration | 200 | item with `success: false`, `error_type` `QuotaExceeded` or `MediaTooLong` | `summarizer/server.py:632-641` |
+| Summary failed (key, download, model) | 200 | `success: false`, `error`, `error_type` | `summarizer/server.py:277-291`, `:494-500` |
+| Batch item over quota or duration | 200 | item with `success: false`, `error_type` `QuotaExceeded` or `MediaTooLong` | `summarizer/server.py:660-669` |
 
 ## Server limits
 

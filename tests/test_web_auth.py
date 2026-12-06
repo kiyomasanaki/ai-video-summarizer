@@ -237,9 +237,11 @@ def test_env_trusted_proxies_empty_by_default(monkeypatch):
 
 def test_legacy_summarize_needs_credentials_then_works_with_bearer(app_factory):
     client = TestClient(app_factory())
-    payload = {"source": "https://example.com/v", "type": "Video URL", "base_url": "https://api.example.com/v1", "model": "m"}
+    payload = {"source": "https://example.com/v", "type": "Video URL"}
     assert client.post("/summarize", json=payload).status_code == 401
-    with patch("summarizer.server.main", return_value="ok"):
+    file_config = {"default_provider": "p", "providers": {"p": {"base_url": "https://api.example.com/v1", "model": "m"}}}
+    with patch("summarizer.server.main", return_value="ok"), \
+         patch("summarizer.server.load_config_file", return_value=file_config):
         response = client.post("/summarize", json=payload, headers={"Authorization": f"Bearer {TOKEN}"})
     assert response.status_code == 200
     assert response.json()["success"] is True

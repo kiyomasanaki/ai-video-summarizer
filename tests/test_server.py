@@ -281,10 +281,7 @@ class TestSummarizeEndpoint:
             "output_format": "markdown",
             "visual": False,
             "use_proxy": True,
-            "api_key": "sk-test-key",
-            "base_url": "https://custom.api.com/v1",
             "model": "custom-model",
-            "cobalt_url": "http://localhost:9000",
             "verbose": True,
         }
         response = client.post("/summarize", json=payload)
@@ -306,10 +303,7 @@ class TestSummarizeEndpoint:
         assert config["whisper_model"] == "small"
         assert config["speed"] == 2.0
         assert config["use_proxy"] is True
-        assert config["api_key"] == "sk-test-key"
-        assert config["base_url"] == "https://custom.api.com/v1"
         assert config["model"] == "custom-model"
-        assert config["cobalt_base_url"] == "http://localhost:9000"
         assert config["verbose"] is True
 
     @patch("summarizer.server.main")
@@ -952,3 +946,19 @@ class TestCors:
         assert response.status_code == 200
         assert "access-control-allow-origin" in response.headers
         assert response.headers["access-control-allow-origin"] == "*"
+
+
+class TestHtmlOutputEscaping:
+    def test_source_is_escaped_in_title_and_link(self):
+        from summarizer.api_utils import format_output
+
+        html = format_output("ok", 'https://e.example/"><script>alert(1)</script>', "html", {})
+        assert "<script>" not in html
+        assert "&lt;script&gt;" in html
+
+    def test_non_http_source_gets_no_link(self):
+        from summarizer.api_utils import format_output
+
+        html = format_output("ok", "javascript:alert(1)", "html", {})
+        assert 'href="javascript' not in html
+        assert "javascript:alert(1)" in html

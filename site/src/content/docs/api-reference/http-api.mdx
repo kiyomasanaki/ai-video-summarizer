@@ -175,7 +175,7 @@ curl -X POST http://localhost:8000/summarize \
 | Field | Type | Description |
 |-------|------|-------------|
 | `source` | string | **Required.** Video URL or file path |
-| `type` | string | Source type: `YouTube Video`, `Video URL`, `Google Drive Video Link`, `Dropbox Video Link`, `Local File`, `TXT` |
+| `type` | string | Source type: `YouTube Video`, `Video URL`, `Google Drive Video Link`, `Dropbox Video Link`. `Local File` and `TXT` are refused here: send files through `/summarize/upload` |
 | `provider` | string | Provider name from `summarizer.yaml` |
 | `prompt_type` | string | Summary style |
 | `chunk_size` | integer | Characters per chunk (100 – 500,000) |
@@ -190,10 +190,7 @@ curl -X POST http://localhost:8000/summarize \
 | `output_format` | string | `markdown`, `json`, or `html` |
 | `visual` | boolean | Send video directly to a vision model |
 | `use_proxy` | boolean | Route through the configured HTTP proxy |
-| `api_key` | string | Override API key |
-| `base_url` | string | Override API base URL |
 | `model` | string | Override model name |
-| `cobalt_url` | string | Cobalt base URL |
 | `verbose` | boolean | Verbose progress output |
 
 ### `POST /summarize/upload`
@@ -256,9 +253,10 @@ curl -X POST https://your-server/summarize \
 
 Provider API keys are read from:
 
-1. The request body (`api_key` field)
-2. The provider config in `summarizer.yaml`
-3. Environment variables (e.g., `GROQ_API_KEY`)
+1. The provider config in `summarizer.yaml`
+2. Environment variables (e.g., `GROQ_API_KEY`)
+
+Clients cannot send `api_key`, `base_url` or `cobalt_url`: the server answers `400` and asks for a `provider` name from its config. A client-chosen `base_url` would otherwise receive the server's own API key.
 
 ## Request Examples
 

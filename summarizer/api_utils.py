@@ -4,10 +4,12 @@ This module contains config building and output formatting logic used by both
 the command-line interface and the FastAPI server, ensuring they stay in sync.
 """
 
+import html
 import json
 import os
 from datetime import datetime
 from typing import Any, Dict, List, Optional
+from urllib.parse import urlparse
 
 from summarizer.config_file import merge_configs
 
@@ -61,8 +63,12 @@ def format_output(summary: str, source: str, format_type: str, metadata: dict) -
         return json.dumps(output, indent=2, ensure_ascii=False)
 
     elif format_type == "html":
-        escaped_summary = (
-            summary.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+        escaped_summary = html.escape(summary, quote=False)
+        safe_source = html.escape(source, quote=True)
+        source_link = (
+            f'<a href="{safe_source}">{safe_source}</a>'
+            if urlparse(source).scheme in ("http", "https")
+            else safe_source
         )
         lines = escaped_summary.split("\n")
         html_lines = []
@@ -85,7 +91,7 @@ def format_output(summary: str, source: str, format_type: str, metadata: dict) -
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Summary: {source}</title>
+    <title>Summary: {safe_source}</title>
     <style>
         body {{ font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
                max-width: 800px; margin: 0 auto; padding: 2rem; line-height: 1.6; }}
@@ -96,7 +102,7 @@ def format_output(summary: str, source: str, format_type: str, metadata: dict) -
 </head>
 <body>
     <div class="meta">
-        <strong>Source:</strong> <a href="{source}">{source}</a><br>
+        <strong>Source:</strong> {source_link}<br>
         <strong>Generated:</strong> {datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
     </div>
     {body}

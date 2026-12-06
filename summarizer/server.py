@@ -295,6 +295,29 @@ def _error_response(
 URL_SOURCE_EXCLUDED_TYPES = ("Local File", "TXT")
 
 
+CLIENT_FORBIDDEN_OVERRIDES = ("base_url", "api_key", "cobalt_url")
+
+
+def _refuse_client_overrides(**values: Optional[str]) -> None:
+    """The LLM endpoint, its key and the Cobalt URL come from the server config only.
+
+    A client-chosen base_url would receive the server's own API key, matched
+    from the URL text by get_api_key.
+    """
+    sent = [name for name in CLIENT_FORBIDDEN_OVERRIDES if values.get(name)]
+    if sent:
+        raise HTTPException(
+            status_code=400,
+            detail=f"{', '.join(sent)} cannot be set by the client: choose a provider from the server config.",
+        )
+
+
+def _refuse_server_paths(source_type: str) -> None:
+    """JSON routes take links only: a path would read the server's own files."""
+    if source_type in URL_SOURCE_EXCLUDED_TYPES:
+        raise HTTPException(status_code=400, detail="Local files must be sent through /summarize/upload.")
+
+
 def _guard_request_urls(source: str, source_type: str, base_url: Optional[str], cobalt_url: Optional[str]) -> None:
     """Refuse internal addresses for anything the server will fetch."""
     if source_type not in URL_SOURCE_EXCLUDED_TYPES:
@@ -441,7 +464,9 @@ def create_app(
 
     @application.post("/summarize", response_model=SummarizeResponse)
     async def summarize(req: SummarizeRequest) -> SummarizeResponse:
-        """Summarize a video from a URL or file path."""
+        """Summarize a video from a URL."""
+        _refuse_client_overrides(base_url=req.base_url, api_key=req.api_key, cobalt_url=req.cobalt_url)
+        _refuse_server_paths(req.type)
         await run_in_threadpool(_guard_request_urls, req.source, req.type, req.base_url, req.cobalt_url)
         await run_in_threadpool(_enforce_cost_caps, req.source, req.type)
         start_time = time.time()
@@ -508,6 +533,7 @@ def create_app(
         (.txt, .md, .vtt, .srt, .csv, .log, .rst, .html, .xml, .json).
         Text files bypass audio processing entirely.
         """
+        _refuse_client_overrides(base_url=base_url, api_key=api_key, cobalt_url=cobalt_url)
         start_time = time.time()
         tmp_path: Optional[str] = None
 
@@ -615,6 +641,8 @@ def create_app(
         Each source is processed sequentially. Results are returned in the same
         order as the input sources list.
         """
+        _refuse_client_overrides(base_url=req.base_url, api_key=req.api_key, cobalt_url=req.cobalt_url)
+        _refuse_server_paths(req.type)
         for source in req.sources:
             await run_in_threadpool(_guard_request_urls, source, req.type, req.base_url, req.cobalt_url)
         try:

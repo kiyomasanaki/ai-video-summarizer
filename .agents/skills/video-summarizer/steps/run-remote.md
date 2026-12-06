@@ -36,13 +36,15 @@ The script prints `[code] message` when the server gives a code, else the messag
 | exit 2, variable missing | `SUMMARIZER_API_URL` or `SUMMARIZER_API_TOKEN` not set | Ask the user to set it. | `scripts/remote_summarize.py` |
 | 401 | Token missing or wrong | Ask the user to check `SUMMARIZER_API_TOKEN`. | `summarizer/web_auth.py:278` |
 | 503 | Server has no access code configured | Report it to the server owner. | `summarizer/web_auth.py:267` |
-| 400 `[too_long]` | Video longer than the server's maximum duration | Report the limit; suggest a shorter video. | `summarizer/server.py:316` |
+| 400 `[too_long]` | Video longer than the server's maximum duration | Report the limit; suggest a shorter video. | `summarizer/server.py:339` |
 | 400, link message | Link refused: internal address, not http/https, unknown host | Report the message as is. | `summarizer/web_api.py:92-96`, messages in `summarizer/url_guard.py:45-64` |
-| 400, upload type | Upload type other than `TXT` or `Local File` | Pass `--type "Local File"` or `--type TXT`. | `summarizer/server.py:518-519` |
-| 413 | Upload over the server's size limit | Report the limit from the message. | `summarizer/server.py:540-543`, `summarizer/web_api.py:177-184` |
+| 400, "cannot be set by the client" | A `base_url`, `api_key` or `cobalt_url` was sent | Remove it; pass `--provider <name>` instead. | `summarizer/server.py:301-312` |
+| 400, "must be sent through /summarize/upload" | A local path was sent as `--source` | Use `--file PATH`. | `summarizer/server.py:315-318` |
+| 400, upload type | Upload type other than `TXT` or `Local File` | Pass `--type "Local File"` or `--type TXT`. | `summarizer/server.py:544-545` |
+| 413 | Upload over the server's size limit | Report the limit from the message. | `summarizer/server.py:566-569`, `summarizer/web_api.py:177-184` |
 | 422 | A field is out of range | Fix the option named in the message and run once more. | constraints in `summarizer/server.py:86-121` |
-| 429 `[daily_limit]` | Daily quota reached | Report it. Do not retry. | `summarizer/server.py:318`, `:524`, `:623` |
-| 200, `success: false` | The summary failed on the server (key, download, model) | Report the `error_type` and message. | `summarizer/server.py:277-291`, `:469-475` |
+| 429 `[daily_limit]` | Daily quota reached | Report it. Do not retry. | `summarizer/server.py:341`, `:550`, `:651` |
+| 200, `success: false` | The summary failed on the server (key, download, model) | Report the `error_type` and message. | `summarizer/server.py:277-291`, `:494-500` |
 
 Line numbers point to the AI Video Summarizer repository.
 

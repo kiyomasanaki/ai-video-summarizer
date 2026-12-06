@@ -245,7 +245,7 @@ def test_quota_applies_to_legacy_routes_with_bearer(env):
     env["quota"].consume(); env["quota"].consume(); env["quota"].consume()
     client = TestClient(create_app(auth_settings=AuthSettings(access_code="c", session_secret="s", api_token="tok"), static_dir=None))
     headers = {"Authorization": "Bearer tok"}
-    payload = {"source": "https://example.com/v", "type": "Video URL", "base_url": "https://api.example.com/v1", "model": "m"}
+    payload = {"source": "https://example.com/v", "type": "Video URL"}
     assert client.post("/summarize", json=payload, headers=headers).status_code == 429
     assert client.post("/summarize/batch", json={"sources": ["https://example.com/v"]}, headers=headers).status_code == 429
     response = client.post("/summarize/upload", files={"file": ("a.txt", b"x", "text/plain")}, headers=headers)
@@ -254,7 +254,7 @@ def test_quota_applies_to_legacy_routes_with_bearer(env):
 
 def test_legacy_summarize_consumes_quota(env):
     client = TestClient(create_app(auth_settings=AuthSettings(access_code="c", session_secret="s", api_token="tok"), static_dir=None))
-    payload = {"source": "https://example.com/v", "type": "Video URL", "base_url": "https://api.example.com/v1", "model": "m"}
+    payload = {"source": "https://example.com/v", "type": "Video URL"}
     with patch("summarizer.server.main", return_value="ok"):
         assert client.post("/summarize", json=payload, headers={"Authorization": "Bearer tok"}).status_code == 200
     assert env["quota"].remaining() == 2
@@ -380,3 +380,41 @@ def test_history_rejects_path_traversal(tmp_path):
     (tmp_path / "secret.md").write_text("# Summary for: s\n\nGenerated on: 2026-01-01 00:00:00\n\nsecret")
     for bad in ("../secret", "..", ".quota", "a/b", "%2e%2e"):
         assert store.get(bad) is None
+
+
+def _bearer_client():
+    app = create_app(auth_settings=AuthSettings(access_code="c", session_secret="s", api_token="tok"), static_dir=None)
+    return TestClient(app), {"Authorization": "Bearer tok"}
+
+
+@pytest.mark.parametrize("source_type", ["TXT", "Local File"])
+def test_json_routes_refuse_server_file_paths(env, source_type):
+    client, headers = _bearer_client()
+    with patch("summarizer.server.main") as main:
+        response = client.post("/summarize", json={"source": "/app/.env", "type": source_type}, headers=headers)
+        assert response.status_code == 400
+        assert "/summarize/upload" in response.json()["detail"]
+        response = client.post("/summarize/batch", json={"sources": ["/app/.env"], "type": source_type}, headers=headers)
+        assert response.status_code == 400
+    main.assert_not_called()
+    assert env["quota"].remaining() == 3
+
+
+@pytest.mark.parametrize("field, value", [
+    ("base_url", "https://evil.example/openrouter.ai/v1"),
+    ("api_key", "sk-attacker"),
+    ("cobalt_url", "https://evil.example"),
+])
+def test_routes_refuse_client_endpoint_and_key_overrides(env, field, value):
+    client, headers = _bearer_client()
+    with patch("summarizer.server.main") as main:
+        payload = {"source": "https://example.com/v", "type": "Video URL", field: value}
+        response = client.post("/summarize", json=payload, headers=headers)
+        assert response.status_code == 400
+        assert field in response.json()["detail"]
+        batch = {"sources": ["https://example.com/v"], "type": "Video URL", field: value}
+        assert client.post("/summarize/batch", json=batch, headers=headers).status_code == 400
+        upload = client.post("/summarize/upload", files={"file": ("a.txt", b"x", "text/plain")}, data={field: value}, headers=headers)
+        assert upload.status_code == 400
+    main.assert_not_called()
+    assert env["quota"].remaining() == 3
